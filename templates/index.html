@@ -3,8 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Wumpus Logic Agent</title>
+    <title>Cyber Wumpus | AI Logic Agent</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
     <style>
+      :root {
+        --bg-dark: #0a0c10;
+        --card-bg: rgba(255, 255, 255, 0.05);
+        --accent-primary: #00f2ff; /* Neon Cyan */
+        --accent-secondary: #7000ff; /* Electric Purple */
+        --accent-danger: #ff0055; /* Neon Red/Pink */
+        --accent-warning: #ffaa00; /* Amber */
+        --accent-success: #00ffaa; /* Spring Green */
+        --text-main: #e0e6ed;
+        --text-dim: #94a3b8;
+        --glass-border: rgba(255, 255, 255, 0.1);
+        --transition-speed: 0.3s;
+      }
+
       * {
         box-sizing: border-box;
         margin: 0;
@@ -12,659 +30,441 @@
       }
 
       body {
-        font-family: "Courier New", monospace;
-        /* Using Vanilla Custard for background to create a light-mode theme */
-        background: #fff9eb;
-        /* Using Bloodstone for main text for contrast */
-        color: #5d0d18;
+        font-family: 'Outfit', sans-serif;
+        background-color: var(--bg-dark);
+        background-image: 
+          radial-gradient(circle at 20% 20%, rgba(112, 0, 255, 0.05) 0%, transparent 40%),
+          radial-gradient(circle at 80% 80%, rgba(0, 242, 255, 0.05) 0%, transparent 40%);
+        color: var(--text-main);
         min-height: 100vh;
-        padding: 20px;
+        padding: 40px 20px;
+        line-height: 1.6;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 40px;
       }
 
       h1 {
-        text-align: center;
-        /* Heading uses Bloodstone */
-        color: #5d0d18;
-        margin-bottom: 16px;
-        font-size: 1.5rem;
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 3rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -1px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+
+      .subtitle {
+        color: var(--text-dim);
+        font-size: 1rem;
         letter-spacing: 2px;
+        text-transform: uppercase;
+        font-weight: 500;
       }
 
       /* Layout */
-      .container {
-        max-width: 860px;
-        margin: 0 auto;
+      .game-layout {
+        display: grid;
+        grid-template-columns: 1fr 320px;
+        gap: 24px;
+        align-items: start;
       }
 
-      .top-row {
+      @media (max-width: 900px) {
+        .game-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Glass Panel */
+      .glass-panel {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        padding: 24px;
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      }
+
+      .panel-title {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: var(--accent-primary);
         display: flex;
-        gap: 12px;
-        align-items: flex-start;
-        margin-bottom: 14px;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* Controls & Setup */
+      .setup-group {
+        display: flex;
+        gap: 16px;
+        align-items: flex-end;
         flex-wrap: wrap;
+        margin-bottom: 24px;
       }
 
-      /* Setup panel */
-      .panel {
-        /* Misty Sage for panel background on Vanilla Custard */
-        background: #9fb2ac;
-        border: 1px solid #5d0d18;
-        border-radius: 6px;
-        padding: 12px 16px;
+      .input-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
       }
 
-      .panel h3 {
-        /* Panel headings use Bloodstone */
-        color: #5d0d18;
-        font-size: 0.85rem;
-        margin-bottom: 10px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-      }
-
-      label {
+      .input-field label {
         font-size: 0.8rem;
-        /* Labels use Bloodstone with some opacity for 'subtle' look */
-        color: rgba(93, 13, 24, 0.8);
+        color: var(--text-dim);
+        font-weight: 600;
       }
 
       input[type="number"] {
-        width: 52px;
-        /* Using Vanilla Custard for input interior */
-        background: #fff9eb;
-        border: 1px solid #5d0d18;
-        color: #5d0d18;
-        padding: 3px 6px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        color: white;
+        padding: 10px 14px;
+        width: 70px;
         font-family: inherit;
-        font-size: 0.85rem;
-        border-radius: 3px;
-        margin-left: 6px;
+        outline: none;
+        transition: border-color var(--transition-speed);
       }
 
-      .setup-row {
-        display: flex;
-        gap: 14px;
-        align-items: center;
-        flex-wrap: wrap;
+      input[type="number"]:focus {
+        border-color: var(--accent-primary);
       }
 
-      button {
-        /* Buttons are Misty Sage with Bloodstone text */
-        background: #9fb2ac;
-        border: 1px solid #5d0d18;
-        color: #5d0d18;
-        padding: 6px 14px;
-        font-family: inherit;
-        font-size: 0.8rem;
-        border-radius: 4px;
+      .btn {
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 700;
+        font-size: 0.9rem;
         cursor: pointer;
-        transition: background 0.15s;
+        transition: all var(--transition-speed);
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-transform: uppercase;
       }
-      button:hover {
-        /* Simple background swap for hover */
-        background: #5d0d18;
-        color: #fff9eb;
-        border-color: #9fb2ac;
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        color: white;
+        box-shadow: 0 4px 15px rgba(0, 242, 255, 0.3);
       }
-      button.primary {
-        /* Primary button uses Bloodstone as background */
-        background: #5d0d18;
-        color: #fff9eb;
-        border-color: #9fb2ac;
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 242, 255, 0.5);
       }
-      button.primary:hover {
-        /* Invert colors for hover */
-        background: #fff9eb;
-        color: #5d0d18;
-        border-color: #5d0d18;
+
+      .btn-outline {
+        background: transparent;
+        border: 1px solid var(--glass-border);
+        color: var(--text-main);
+      }
+
+      .btn-outline:hover {
+        background: var(--glass-border);
+        border-color: var(--text-dim);
       }
 
       /* Metrics */
-      .metrics {
-        flex: 1;
-        min-width: 180px;
-      }
-      .metric-item {
-        font-size: 0.8rem;
-        margin-bottom: 6px;
-        display: flex;
-        justify-content: space-between;
-      }
-      .metric-item span.val {
-        color: #5d0d18;
-        font-weight: bold;
+      .metric-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
       }
 
-      /* Grid */
-      .grid-wrapper {
-        margin-bottom: 14px;
+      .metric-card {
+        background: rgba(0, 0, 0, 0.2);
+        padding: 16px;
+        border-radius: 16px;
+        border: 1px solid var(--glass-border);
+      }
+
+      .metric-label {
+        font-size: 0.75rem;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .metric-value {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: white;
+      }
+
+      /* Grid System */
+      .grid-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
       }
 
       #grid-table {
-        border-collapse: collapse;
-        margin: 0 auto;
+        border-spacing: 8px;
+        border-collapse: separate;
       }
 
       #grid-table td {
-        width: 72px;
-        height: 72px;
-        border: 1px solid #5d0d18;
-        text-align: center;
-        vertical-align: middle;
-        font-size: 0.72rem;
+        width: 85px;
+        height: 85px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--glass-border);
         position: relative;
-        cursor: default;
-        transition: background 0.2s;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        overflow: hidden;
       }
 
-      /* Cell colors using the palette for mapping */
-      .cell-unknown {
-        background: #fff9eb;
-        color: #9fb2ac;
-        border-color: #9fb2ac;
+      #grid-table td:hover {
+        border-color: rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.05);
       }
+
       .cell-visited {
-        /* Subdued look using lightened Misty Sage-like effect */
-        background: rgba(159, 178, 172, 0.3);
-        color: #5d0d18;
+        background: rgba(112, 0, 255, 0.1) !important;
+        border-color: rgba(112, 0, 255, 0.3) !important;
       }
+
       .cell-safe {
-        /* A stronger usage of Misty Sage to denote safety */
-        background: rgba(159, 178, 172, 0.7);
-        color: #5d0d18;
-        border: 1px solid #5d0d18;
-      }
-      .cell-pit {
-        /* Bloodstone background for Pits and Wumpus */
-        background: #5d0d18;
-        color: #fff9eb;
-      }
-      .cell-wumpus {
-        /* Same as Pit, but color scheme is consistent */
-        background: #5d0d18;
-        color: #fff9eb;
+        background: rgba(0, 255, 170, 0.1) !important;
+        border-color: rgba(0, 255, 170, 0.3) !important;
+        box-shadow: inset 0 0 15px rgba(0, 255, 170, 0.05);
       }
 
-      .agent-icon {
-        font-size: 1.4rem;
+      .cell-safe::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        border: 2px solid var(--accent-success);
+        border-radius: 16px;
+        opacity: 0.3;
+        animation: pulse 2s infinite;
       }
-      .cell-label {
-        font-size: 0.65rem;
-        color: #9fb2ac;
-        margin-top: 2px;
+
+      .cell-pit, .cell-wumpus {
+        background: rgba(255, 0, 85, 0.15) !important;
+        border-color: var(--accent-danger) !important;
       }
-      .percept-tag {
+
+      @keyframes pulse {
+        0% { opacity: 0.1; }
+        50% { opacity: 0.4; }
+        100% { opacity: 0.1; }
+      }
+
+      .agent-wrapper {
+        position: relative;
+        z-index: 10;
+        filter: drop-shadow(0 0 8px var(--accent-primary));
+        animation: float 3s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+      }
+
+      .cell-coords {
+        position: absolute;
+        bottom: 6px;
+        right: 8px;
         font-size: 0.6rem;
-        /* Misty Sage text for percepts */
-        color: #9fb2ac;
-        display: block;
+        color: var(--text-dim);
+        font-weight: 500;
+        opacity: 0.5;
       }
 
-      /* Controls */
-      .controls {
-        text-align: center;
-        margin-bottom: 12px;
-      }
-      .controls .dir-grid {
-        display: inline-grid;
-        grid-template-columns: repeat(3, 40px);
-        grid-template-rows: repeat(3, 40px);
+      .percept-badges {
+        display: flex;
+        flex-direction: column;
         gap: 4px;
+        position: absolute;
+        top: 8px;
+        left: 8px;
       }
-      .controls .dir-grid button {
-        width: 40px;
-        height: 40px;
-        padding: 0;
-        font-size: 1rem;
+
+      .badge {
+        font-size: 0.55rem;
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
       }
-      .controls .dir-grid .empty {
-        background: none;
-        border: none;
-        cursor: default;
+
+      .badge-breeze { background: var(--accent-primary); color: #000; }
+      .badge-stench { background: var(--accent-warning); color: #000; }
+      .badge-safe { background: var(--accent-success); color: #000; }
+
+      /* Controller */
+      .controller {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        margin-top: 20px;
+      }
+
+      .move-btn {
+        width: 54px;
+        height: 54px;
+        border-radius: 18px;
+        background: var(--card-bg);
+        border: 1px solid var(--glass-border);
+        color: white;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: all var(--transition-speed);
+      }
+
+      .move-btn:hover {
+        background: var(--accent-primary);
+        color: #000;
+        transform: scale(1.1);
+        box-shadow: 0 0 15px var(--accent-primary);
       }
 
       /* Log */
-      #log {
-        background: #fff9eb;
-        border: 1px solid #5d0d18;
-        border-radius: 5px;
-        padding: 10px;
-        height: 130px;
-        overflow-y: auto;
-        font-size: 0.75rem;
-        color: #5d0d18;
-      }
-      #log .entry {
-        margin-bottom: 3px;
-      }
-      #log .entry.good {
-        color: #5d0d18;
-        font-weight: bold;
-      }
-      #log .entry.bad {
-        background-color: #5d0d18;
-        color: #fff9eb;
-      }
-      #log .entry.info {
-        color: #9fb2ac;
+      .log-container {
+        height: 400px;
+        display: flex;
+        flex-direction: column;
       }
 
-      /* Legend */
-      .legend {
-        display: flex;
-        gap: 14px;
-        flex-wrap: wrap;
-        font-size: 0.72rem;
-        margin-bottom: 10px;
-        justify-content: center;
+      #log {
+        flex: 1;
+        overflow-y: auto;
+        padding-right: 8px;
+        font-size: 0.85rem;
+        font-family: 'Space Grotesk', sans-serif;
       }
-      .legend-item {
-        display: flex;
-        align-items: center;
-        gap: 5px;
+
+      #log::-webkit-scrollbar { width: 4px; }
+      #log::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 10px; }
+
+      .entry {
+        padding: 8px 12px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        border-left: 3px solid transparent;
+        background: rgba(255, 255, 255, 0.02);
       }
-      .legend-dot {
-        width: 12px;
-        height: 12px;
-        border-radius: 2px;
-        display: inline-block;
-      }
+
+      .entry-good { border-left-color: var(--accent-success); color: var(--accent-success); }
+      .entry-bad { border-left-color: var(--accent-danger); color: var(--accent-danger); }
+      .entry-info { border-left-color: var(--accent-primary); color: var(--text-dim); }
 
       #status-banner {
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 700;
         text-align: center;
-        font-size: 1.1rem;
-        font-weight: bold;
-        margin-bottom: 10px;
-        min-height: 24px;
+        padding: 12px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        display: none;
       }
-      #status-banner.win {
-        color: #5d0d18;
-      }
-      #status-banner.dead {
-        color: #5d0d18;
-      }
+
+      #status-banner.win { background: rgba(0, 255, 170, 0.1); color: var(--accent-success); display: block; border: 1px solid var(--accent-success); }
+      #status-banner.dead { background: rgba(255, 0, 85, 0.1); color: var(--accent-danger); display: block; border: 1px solid var(--accent-danger); }
+
     </style>
   </head>
   <body>
     <div class="container">
-      <h1>⚔ WUMPUS LOGIC AGENT</h1>
+      <header>
+        <h1>Cyber Wumpus</h1>
+        <div class="subtitle">AI Propositional Logic Agent</div>
+      </header>
 
-      <div class="top-row">
-        <!-- SetupHere is the HTML file with the colour scheme updated to exclusively use the provided palette:
+      <div class="game-layout">
+        <!-- Main Game Area -->
+        <main>
+          <div class="glass-panel" style="margin-bottom: 24px;">
+            <div class="panel-title">⚡ MISSION CONTROL</div>
+            <div class="setup-group">
+              <div class="input-field">
+                <label>GRID ROWS</label>
+                <input type="number" id="inp-rows" value="4" min="3" max="7" />
+              </div>
+              <div class="input-field">
+                <label>GRID COLS</label>
+                <input type="number" id="inp-cols" value="4" min="3" max="7" />
+              </div>
+              <button class="btn btn-primary" onclick="newGame()">
+                <span>Initialize</span> 🛰️
+              </button>
+              <button class="btn btn-outline" onclick="runInfer()">
+                <span>Scan Logic</span> 🔍
+              </button>
+            </div>
 
-*   **Background:** Vanilla Custard (`#FFF9EB`)
-*   **Main Text, Headings, Primary Buttons, and Danger Elements:** Bloodstone (`#5D0D18`)
-*   **Subtle Elements, Panels, and Percept Tags:** Misty Sage (`#9FB2AC`)
-```html
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Wumpus Logic Agent</title>
-    <style>
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-
-      body {
-        font-family: "Courier New", monospace;
-        background: #fff9eb;
-        color: #5d0d18;
-        min-height: 100vh;
-        padding: 20px;
-      }
-
-      h1 {
-        text-align: center;
-        color: #5d0d18;
-        margin-bottom: 16px;
-        font-size: 1.5rem;
-        letter-spacing: 2px;
-      }
-
-      /* Layout */
-      .container {
-        max-width: 860px;
-        margin: 0 auto;
-      }
-
-      .top-row {
-        display: flex;
-        gap: 12px;
-        align-items: flex-start;
-        margin-bottom: 14px;
-        flex-wrap: wrap;
-      }
-
-      /* Setup panel */
-      .panel {
-        background: #9fb2ac;
-        border: 1px solid #5d0d18;
-        border-radius: 6px;
-        padding: 12px 16px;
-      }
-
-      .panel h3 {
-        color: #5d0d18;
-        font-size: 0.85rem;
-        margin-bottom: 10px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-      }
-
-      label {
-        font-size: 0.8rem;
-        color: #5d0d18;
-      }
-
-      input[type="number"] {
-        width: 52px;
-        background: #fff9eb;
-        border: 1px solid #5d0d18;
-        color: #5d0d18;
-        padding: 3px 6px;
-        font-family: inherit;
-        font-size: 0.85rem;
-        border-radius: 3px;
-        margin-left: 6px;
-      }
-
-      .setup-row {
-        display: flex;
-        gap: 14px;
-        align-items: center;
-        flex-wrap: wrap;
-      }
-
-      button {
-        background: #fff9eb;
-        border: 1px solid #5d0d18;
-        color: #5d0d18;
-        padding: 6px 14px;
-        font-family: inherit;
-        font-size: 0.8rem;
-        border-radius: 4px;
-        cursor: pointer;
-        transition: background 0.15s;
-      }
-      button:hover {
-        background: #9fb2ac;
-      }
-      button.primary {
-        background: #5d0d18;
-        border-color: #5d0d18;
-        color: #fff9eb;
-      }
-      button.primary:hover {
-        background: #9fb2ac;
-        color: #5d0d18;
-      }
-
-      /* Metrics */
-      .metrics {
-        flex: 1;
-        min-width: 180px;
-      }
-      .metric-item {
-        font-size: 0.8rem;
-        margin-bottom: 6px;
-        display: flex;
-        justify-content: space-between;
-      }
-      .metric-item span.val {
-        color: #5d0d18;
-        font-weight: bold;
-      }
-
-      /* Grid */
-      .grid-wrapper {
-        margin-bottom: 14px;
-      }
-
-      #grid-table {
-        border-collapse: collapse;
-        margin: 0 auto;
-      }
-
-      #grid-table td {
-        width: 72px;
-        height: 72px;
-        border: 1px solid #5d0d18;
-        text-align: center;
-        vertical-align: middle;
-        font-size: 0.72rem;
-        position: relative;
-        cursor: default;
-        transition: background 0.2s;
-      }
-
-      /* Cell colors */
-      .cell-unknown {
-        background: #fff9eb;
-        color: #9fb2ac;
-      }
-      .cell-visited {
-        background: #9fb2ac;
-        color: #5d0d18;
-      }
-      .cell-safe {
-        background: #9fb2ac;
-        color: #fff9eb;
-        border: 1px solid #5d0d18;
-      }
-      .cell-pit {
-        background: #5d0d18;
-        color: #fff9eb;
-      }
-      .cell-wumpus {
-        background: #5d0d18;
-        color: #9fb2ac;
-      }
-
-      .agent-icon {
-        font-size: 1.4rem;
-      }
-      .cell-label {
-        font-size: 0.65rem;
-        color: #5d0d18;
-        margin-top: 2px;
-      }
-      .percept-tag {
-        font-size: 0.6rem;
-        color: #5d0d18;
-        display: block;
-      }
-
-      /* Controls */
-      .controls {
-        text-align: center;
-        margin-bottom: 12px;
-      }
-      .controls .dir-grid {
-        display: inline-grid;
-        grid-template-columns: repeat(3, 40px);
-        grid-template-rows: repeat(3, 40px);
-        gap: 4px;
-      }
-      .controls .dir-grid button {
-        width: 40px;
-        height: 40px;
-        padding: 0;
-        font-size: 1rem;
-      }
-      .controls .dir-grid .empty {
-        background: none;
-        border: none;
-        cursor: default;
-      }
-
-      /* Log */
-      #log {
-        background: #fff9eb;
-        border: 1px solid #5d0d18;
-        border-radius: 5px;
-        padding: 10px;
-        height: 130px;
-        overflow-y: auto;
-        font-size: 0.75rem;
-        color: #5d0d18;
-      }
-      #log .entry {
-        margin-bottom: 3px;
-      }
-      #log .entry.good {
-        color: #5d0d18;
-      }
-      #log .entry.bad {
-        color: #5d0d18;
-        font-weight: bold;
-      }
-      #log .entry.info {
-        color: #9fb2ac;
-      }
-
-      /* Legend */
-      .legend {
-        display: flex;
-        gap: 14px;
-        flex-wrap: wrap;
-        font-size: 0.72rem;
-        margin-bottom: 10px;
-        justify-content: center;
-      }
-      .legend-item {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-      }
-      .legend-dot {
-        width: 12px;
-        height: 12px;
-        border-radius: 2px;
-        display: inline-block;
-      }
-
-      #status-banner {
-        text-align: center;
-        font-size: 1.1rem;
-        font-weight: bold;
-        margin-bottom: 10px;
-        min-height: 24px;
-      }
-      #status-banner.win {
-        color: #5d0d18;
-      }
-      #status-banner.dead {
-        color: #5d0d18;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <h1>⚔ WUMPUS LOGIC AGENT</h1>
-
-      <div class="top-row">
-        <!-- Setup -->
-        <div class="panel" style="flex: 2; min-width: 220px">
-          <h3>Setup</h3>
-          <div class="setup-row">
-            <label
-              >Rows
-              <input type="number" id="inp-rows" value="4" min="3" max="7"
-            /></label>
-            <label
-              >Cols
-              <input type="number" id="inp-cols" value="4" min="3" max="7"
-            /></label>
-            <button class="primary" onclick="newGame()">New Game</button>
-            <button onclick="runInfer()">Run Inference</button>
+            <div class="metric-grid">
+              <div class="metric-card">
+                <div class="metric-label">Inference Steps</div>
+                <div class="metric-value" id="m-steps">0</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Status</div>
+                <div class="metric-value" id="m-status">Standby</div>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <!-- Metrics -->
-        <div class="panel metrics">
-          <h3>Metrics</h3>
-          <div class="metric-item">
-            Inference Steps <span class="val" id="m-steps">0</span>
+          <div id="status-banner"></div>
+
+          <div class="grid-container">
+            <table id="grid-table">
+              <tbody id="grid-body"></tbody>
+            </table>
+
+            <div class="controller">
+              <button class="move-btn" onclick="doMove('up')">▲</button>
+              <div style="display: flex; gap: 12px;">
+                <button class="move-btn" onclick="doMove('left')">◀</button>
+                <button class="move-btn" onclick="doMove('down')">▼</button>
+                <button class="move-btn" onclick="doMove('right')">▶</button>
+              </div>
+            </div>
           </div>
-          <div class="metric-item">
-            Current Percepts <span class="val" id="m-percepts">—</span>
+        </main>
+
+        <!-- Sidebar / Log Area -->
+        <aside class="glass-panel log-container">
+          <div class="panel-title">📡 NEURAL LOG</div>
+          <div id="log">
+            <div class="entry entry-info">System ready. Waiting for initialization...</div>
           </div>
-          <div class="metric-item">
-            Agent Position <span class="val" id="m-pos">—</span>
-          </div>
-          <div class="metric-item">
-            Status <span class="val" id="m-status">—</span>
-          </div>
-        </div>
+        </aside>
       </div>
-
-      <!-- Legend -->
-      <div class="legend">
-        <div class="legend-item">
-          <span
-            class="legend-dot"
-            style="background: #fff9eb; border: 1px solid #5d0d18"
-          ></span>
-          Unknown
-        </div>
-        <div class="legend-item">
-          <span class="legend-dot" style="background: #9fb2ac"></span> Visited
-        </div>
-        <div class="legend-item">
-          <span
-            class="legend-dot"
-            style="background: #9fb2ac; border: 1px solid #5d0d18"
-          ></span>
-          Safe (proven)
-        </div>
-        <div class="legend-item">
-          <span class="legend-dot" style="background: #5d0d18"></span> Pit
-        </div>
-        <div class="legend-item">
-          <span class="legend-dot" style="background: #5d0d18"></span> Wumpus
-        </div>
-      </div>
-
-      <div id="status-banner"></div>
-
-      <!-- Grid -->
-      <div class="grid-wrapper">
-        <table id="grid-table">
-          <tbody id="grid-body"></tbody>
-        </table>
-      </div>
-
-      <!-- Direction Controls -->
-      <div class="controls">
-        <div class="dir-grid">
-          <div class="empty"></div>
-          <button onclick="doMove('up')">▲</button>
-          <div class="empty"></div>
-          <button onclick="doMove('left')">◄</button>
-          <div class="empty"></div>
-          <button onclick="doMove('right')">►</button>
-          <div class="empty"></div>
-          <button onclick="doMove('down')">▼</button>
-          <div class="empty"></div>
-        </div>
-      </div>
-
-      <!-- Log -->
-      <div id="log"><div class="entry info">Start a new game above.</div></div>
     </div>
 
     <script>
       let gameAlive = false;
 
-      function addLog(msg, cls = "") {
+      function addLog(msg, cls = "entry-info") {
         const log = document.getElementById("log");
         const div = document.createElement("div");
         div.className = "entry " + cls;
-        div.textContent = msg;
+        div.textContent = `> ${msg}`;
         log.appendChild(div);
         log.scrollTop = log.scrollHeight;
       }
@@ -672,63 +472,68 @@
       function renderGrid(state) {
         const tbody = document.getElementById("grid-body");
         tbody.innerHTML = "";
+        
         state.grid.forEach((row) => {
           const tr = document.createElement("tr");
           row.forEach((cell) => {
             const td = document.createElement("td");
-            let cls = "cell-" + cell.status;
-            td.className = cls;
-
-            let inner = "";
-            if (cell.is_agent) inner += '<div class="agent-icon">🧭</div>';
-            else if (cell.is_gold) inner += '<div class="agent-icon">🪙</div>';
-
-            inner += `<div class="cell-label">(${cell.r},${cell.c})</div>`;
-
+            td.className = "cell-" + cell.status;
+            
+            let content = "";
+            
+            // Percept Badges
+            content += '<div class="percept-badges">';
             if (cell.percepts && cell.percepts.length) {
-              cell.percepts.forEach((p) => {
-                inner += `<span class="percept-tag">${p === "Breeze" ? "💨" : "💀"} ${p}</span>`;
+              cell.percepts.forEach(p => {
+                const badgeCls = p === "Breeze" ? "badge-breeze" : "badge-stench";
+                content += `<span class="badge ${badgeCls}">${p}</span>`;
               });
             }
-
             if (cell.status === "safe" && !cell.is_agent) {
-              inner +=
-                '<span class="percept-tag" style="color:#5d0d18">✓ Safe</span>';
+              content += '<span class="badge badge-safe">SAFE</span>';
             }
-            if (cell.status === "unknown")
-              inner += '<span style="color:#5d0d18">?</span>';
+            content += '</div>';
 
-            td.innerHTML = inner;
+            // Agent / Gold
+            if (cell.is_agent) {
+              content += '<div class="agent-wrapper" style="font-size: 2.5rem;">🛸</div>';
+            } else if (cell.is_gold) {
+              content += '<div class="agent-wrapper" style="font-size: 2rem;">💎</div>';
+            } else if (cell.status === "pit") {
+              content += '<div style="font-size: 2rem;">🕳️</div>';
+            } else if (cell.status === "wumpus") {
+              content += '<div style="font-size: 2.2rem;">👾</div>';
+            }
+
+            content += `<div class="cell-coords">${cell.r},${cell.c}</div>`;
+            
+            td.innerHTML = content;
             tr.appendChild(td);
           });
           tbody.appendChild(tr);
         });
 
         // Update metrics
-        document.getElementById("m-steps").textContent = state.inference_steps;
-        document.getElementById("m-percepts").textContent = state
-          .current_percepts.length
-          ? state.current_percepts.join(", ")
-          : "None";
-        document.getElementById("m-pos").textContent =
-          `(${state.agent[0]}, ${state.agent[1]})`;
+        document.getElementById("m-steps").textContent = state.inference_steps.toLocaleString();
         document.getElementById("m-status").textContent = state.alive
-          ? state.gold_found
-            ? "WON 🏆"
-            : "Alive"
-          : "Dead 💀";
+          ? state.gold_found ? "MISSION SUCCESS" : "ACTIVE"
+          : "TERMINATED";
+        
+        document.getElementById("m-status").style.color = state.alive 
+          ? (state.gold_found ? "var(--accent-success)" : "var(--accent-primary)")
+          : "var(--accent-danger)";
 
         const banner = document.getElementById("status-banner");
         if (!state.alive) {
-          banner.textContent = "💀 Agent Died! Start a new game.";
+          banner.textContent = "FATAL ERROR: AGENT NEURAL LINK SEVERED";
           banner.className = "dead";
           gameAlive = false;
         } else if (state.gold_found) {
-          banner.textContent = "🏆 Gold Found! You Win!";
+          banner.textContent = "OBJECTIVE SECURED: XENON CRYSTAL ACQUIRED";
           banner.className = "win";
+          gameAlive = false;
         } else {
-          banner.textContent = "";
-          banner.className = "";
+          banner.style.display = "none";
         }
       }
 
@@ -736,8 +541,7 @@
         const rows = parseInt(document.getElementById("inp-rows").value);
         const cols = parseInt(document.getElementById("inp-cols").value);
         document.getElementById("log").innerHTML = "";
-        document.getElementById("status-banner").textContent = "";
-
+        
         const res = await fetch("/api/new_game", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -747,17 +551,14 @@
         if (data.ok) {
           gameAlive = true;
           renderGrid(data.state);
-          addLog(`New ${rows}x${cols} game started. Agent at (0,0).`, "info");
-          addLog(
-            "Use arrow buttons to move. Inference runs after each move.",
-            "info",
-          );
+          addLog(`Grid synchronized: ${rows}x${cols} topology mapped.`, "entry-good");
+          addLog("Agent deployed at sector (0,0). Starting neural inference...", "entry-info");
         }
       }
 
       async function doMove(direction) {
         if (!gameAlive) {
-          addLog("Start a new game first.", "bad");
+          addLog("Deployment required. Initialize system first.", "entry-bad");
           return;
         }
         const res = await fetch("/api/move", {
@@ -767,14 +568,14 @@
         });
         const data = await res.json();
         if (!data.ok) {
-          addLog(data.message, "bad");
+          addLog(data.message, "entry-bad");
           return;
         }
 
-        data.log.forEach((l) => addLog(l, data.dead ? "bad" : "good"));
+        data.log.forEach(l => addLog(l, data.dead ? "entry-bad" : "entry-good"));
 
         if (data.infer_log && data.infer_log.length) {
-          data.infer_log.forEach((l) => addLog(l, "info"));
+          data.infer_log.forEach(l => addLog(l, "entry-info"));
         }
 
         if (data.state) renderGrid(data.state);
@@ -782,7 +583,7 @@
 
       async function runInfer() {
         if (!gameAlive) {
-          addLog("Start a new game first.", "bad");
+          addLog("No active mission detected.", "entry-bad");
           return;
         }
         const res = await fetch("/api/infer", {
@@ -791,28 +592,14 @@
           body: "{}",
         });
         const data = await res.json();
-        addLog(`Manual inference: ${data.steps} steps taken.`, "info");
+        addLog(`Deep scan completed: ${data.steps} logical deductions made.`, "entry-info");
         if (data.infer_log && data.infer_log.length) {
-          data.infer_log.forEach((l) => addLog(l, "info"));
+          data.infer_log.forEach(l => addLog(l, "entry-info"));
         } else {
-          addLog("No new safe cells found.", "info");
+          addLog("No new safe sectors identified in current range.", "entry-info");
         }
         if (data.state) renderGrid(data.state);
       }
-
-      // Keyboard controls
-      document.addEventListener("keydown", (e) => {
-        const map = {
-          ArrowUp: "up",
-          ArrowDown: "down",
-          ArrowLeft: "left",
-          ArrowRight: "right",
-        };
-        if (map[e.key]) {
-          e.preventDefault();
-          doMove(map[e.key]);
-        }
-      });
     </script>
   </body>
 </html>
